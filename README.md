@@ -1,3 +1,3 @@
 # BookQHub-platform
 
-_Contains infrastructure, Docker Compose, deployment configuration, and project-level documentation._
+_Contains infrastructure, deployment configuration, and project-level documentation._
