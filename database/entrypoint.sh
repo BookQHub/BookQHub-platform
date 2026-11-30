@@ -4,19 +4,19 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DB_CONTAINER="BookQHub-catalog-db"
 DB_ADMIN_USER="catalog_user"
-DB_NAME="BooQHub_catalog"
+DB_NAME="BookQHub_catalog"
 
 echo "Starting docker compose..."
 docker compose -f "../docker/docker-compose.yml" up -d --build
 
 echo "Waiting for ${DB_CONTAINER} to become ready..."
-until docker exec "${DB_CONTAINER}" pg_isready -U "${DB_ADMIN_USER}" -d postgres >/dev/null 2>&1; do
+until docker exec "${DB_CONTAINER}" pg_isready -U "${DB_ADMIN_USER}" -d "${DB_NAME}" >/dev/null 2>&1; do
   sleep 1
 done
 
 echo "Creating database ${DB_NAME} if it does not exist..."
 docker exec -i "${DB_CONTAINER}" \
-  psql -U "${DB_ADMIN_USER}" -d postgres -v ON_ERROR_STOP=1 <<EOF
+  psql -U "${DB_ADMIN_USER}" -d "${DB_NAME}" -v ON_ERROR_STOP=1 <<EOF
 SELECT format('CREATE DATABASE %I OWNER %I', '${DB_NAME}', '${DB_ADMIN_USER}')
 WHERE NOT EXISTS (
   SELECT 1 FROM pg_database WHERE datname = '${DB_NAME}'
