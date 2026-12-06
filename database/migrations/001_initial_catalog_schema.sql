@@ -23,7 +23,7 @@ CREATE TABLE books (
     CONSTRAINT books_publication_year_valid
         CHECK (
             first_publication_year IS NULL
-            OR first_publication_year BETWEEN 1 AND 9999
+            OR first_publication_year BETWEEN 1 AND EXTRACT(YEAR FROM NOW())
         )
 );
 
