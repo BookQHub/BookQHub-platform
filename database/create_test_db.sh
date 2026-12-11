@@ -1,4 +1,4 @@
-#!/bin/bash
+s#!/bin/bash
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -24,11 +24,19 @@ WHERE NOT EXISTS (
 )
 \gexec
 SQL
+echo "Copying database folder to ${DB_CONTAINER}..."
+docker cp "${SCRIPT_DIR}/." "${DB_CONTAINER}:/database/"
 
-echo "Implementing schema migration"
-
+echo "Performing migrations..."
 docker exec -i "${DB_CONTAINER}" \
-  psql -U "${DB_ADMIN_USER}" \
-  -d "${DB_NAME_TEST}" \
-  -v ON_ERROR_STOP=1 \
+  psql -U "${DB_ADMIN_USER}" -d "${DB_NAME_TEST}" -v ON_ERROR_STOP=1 \
   < "${SCRIPT_DIR}/migrations/001_initial_catalog_schema.sql"
+echo "Catalog schema applied."
+
+echo "Seeding database..."
+docker exec -i "${DB_CONTAINER}" \
+  psql -U "${DB_ADMIN_USER}" -d "${DB_NAME_TEST}" -v ON_ERROR_STOP=1 \
+  < "${SCRIPT_DIR}/seeds/001_catalog_seed.sql"
+echo "Data seeded."
+
+echo "Operation startup finished."
